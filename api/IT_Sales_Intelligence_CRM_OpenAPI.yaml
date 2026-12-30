@@ -1,0 +1,165 @@
+openapi: 3.0.3
+info:
+  title: IT Sales Intelligence CRM API
+  version: 1.0.0
+  description: Proposed contract for account research, evidence review, follow-up and opportunity workflows. No live server is included.
+servers:
+  - url: http://localhost:8000/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /accounts:
+    get:
+      summary: Search target accounts
+      parameters:
+        - in: query
+          name: query
+          required: true
+          schema: { type: string, minLength: 2 }
+      responses:
+        '200':
+          description: Matching accounts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Account' }
+  /accounts/{accountId}:
+    get:
+      summary: Get account brief
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200': { description: Account brief, content: { application/json: { schema: { $ref: '#/components/schemas/Account' } } } }
+        '404': { description: Account not found }
+  /accounts/{accountId}/signals:
+    get:
+      summary: List observed account signals
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Source-backed signals
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Signal' }
+  /signals/{signalId}/reviews:
+    post:
+      summary: Record a human signal review
+      parameters:
+        - in: path
+          name: signalId
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reviewStatus]
+              properties:
+                reviewStatus: { type: string, enum: [VERIFIED, DISMISSED, NEEDS_RESEARCH, STALE] }
+                reviewNote: { type: string }
+      responses:
+        '201': { description: Review recorded }
+        '422': { description: Invalid review status }
+  /accounts/{accountId}/next-actions:
+    post:
+      summary: Create a follow-up task
+      parameters:
+        - $ref: '#/components/parameters/AccountId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [actionText, ownerUserId, dueAt]
+              properties:
+                actionText: { type: string, maxLength: 500 }
+                ownerUserId: { type: integer }
+                dueAt: { type: string, format: date-time }
+      responses:
+        '201': { description: Task created }
+        '400': { description: Invalid request }
+  /opportunities:
+    post:
+      summary: Create an opportunity after user qualification decision
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accountId, ownerUserId, serviceId, opportunityName, stage, nextAction]
+              properties:
+                accountId: { type: integer }
+                ownerUserId: { type: integer }
+                serviceId: { type: integer }
+                opportunityName: { type: string }
+                stage: { type: string, enum: [DISCOVERY, QUALIFICATION, PROPOSAL, NEGOTIATION] }
+                estimatedValue: { type: number, nullable: true }
+                nextAction: { type: string }
+                nextActionDueAt: { type: string, format: date-time }
+      responses:
+        '201': { description: Opportunity created }
+        '422': { description: Required information is invalid }
+  /ai/discovery-drafts:
+    post:
+      summary: Generate evidence-grounded discovery questions (future capability)
+      description: Must return source references and confidence; output requires human review and is not a confirmed buying requirement.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accountId, sourceSignalIds]
+              properties:
+                accountId: { type: integer }
+                sourceSignalIds: { type: array, items: { type: integer } }
+      responses:
+        '201': { description: Draft created for human review }
+        '422': { description: No usable source evidence }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    AccountId:
+      in: path
+      name: accountId
+      required: true
+      schema: { type: integer, format: int64 }
+  schemas:
+    Account:
+      type: object
+      properties:
+        accountId: { type: integer }
+        companyName: { type: string }
+        industry: { type: string }
+        hqCity: { type: string }
+        fitStatus: { type: string, enum: [EARLY_REVIEW, LOW, MEDIUM, HIGH] }
+    Signal:
+      type: object
+      required: [signalId, title, observedAt, confidence, verificationStatus]
+      properties:
+        signalId: { type: integer }
+        title: { type: string }
+        summary: { type: string }
+        sourceTitle: { type: string }
+        sourceUrl: { type: string, format: uri }
+        observedAt: { type: string, format: date-time }
+        confidence: { type: string, enum: [LOW, MEDIUM, HIGH] }
+        verificationStatus: { type: string, enum: [UNREVIEWED, VERIFIED, DISMISSED, NEEDS_RESEARCH, STALE] }

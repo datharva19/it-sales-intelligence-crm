@@ -1,0 +1,36 @@
+-- Power BI DAX starter measures for table: IT_Sales_Intelligence_CRM_PowerBI_Demo_Data
+-- All rows are synthetic. These measures demonstrate definitions; do not report them as actual product results.
+
+Briefs Opened = SUM('IT_Sales_Intelligence_CRM_PowerBI_Demo_Data'[BriefsOpened])
+
+Decisions Saved = SUM('IT_Sales_Intelligence_CRM_PowerBI_Demo_Data'[DecisionSaved])
+
+Account Qualification Completion Rate =
+DIVIDE([Decisions Saved], [Briefs Opened], 0)
+
+Median Time to Qualification (Minutes) =
+MEDIANX(
+    FILTER('IT_Sales_Intelligence_CRM_PowerBI_Demo_Data', 'IT_Sales_Intelligence_CRM_PowerBI_Demo_Data'[TimeToQualificationMinutes] > 0),
+    'IT_Sales_Intelligence_CRM_PowerBI_Demo_Data'[TimeToQualificationMinutes]
+)
+
+Signals Reviewed = SUM('IT_Sales_Intelligence_CRM_PowerBI_Demo_Data'[SignalsReviewed])
+
+Signals Verified = SUM('IT_Sales_Intelligence_CRM_PowerBI_Demo_Data'[SignalsVerified])
+
+Signal Verification Rate =
+DIVIDE([Signals Verified], [Signals Reviewed], 0)
+
+Pursued Accounts = SUM('IT_Sales_Intelligence_CRM_PowerBI_Demo_Data'[PursuedAccounts])
+
+Accounts Converted = SUM('IT_Sales_Intelligence_CRM_PowerBI_Demo_Data'[AccountsConverted])
+
+Qualified Account to Opportunity Rate =
+DIVIDE([Accounts Converted], [Pursued Accounts], 0)
+
+Tasks Due = SUM('IT_Sales_Intelligence_CRM_PowerBI_Demo_Data'[TasksDue])
+
+On-Time Tasks = SUM('IT_Sales_Intelligence_CRM_PowerBI_Demo_Data'[OnTimeTasks])
+
+On-Time Next-Step Completion Rate =
+DIVIDE([On-Time Tasks], [Tasks Due], 0)

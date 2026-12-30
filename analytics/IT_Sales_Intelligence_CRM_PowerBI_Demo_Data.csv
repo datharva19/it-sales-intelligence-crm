@@ -1,0 +1,11 @@
+﻿DecisionDate,Salesperson,Industry,ServiceLine,AccountName,BriefsOpened,DecisionSaved,TimeToQualificationMinutes,SignalsReviewed,SignalsVerified,PursuedAccounts,AccountsConverted,TasksDue,OnTimeTasks
+2026-11-01,Demo User A,Financial Services,Cloud Security,Meridian Capital Services,1,1,42,4,3,2,1,2,1
+2026-11-03,Demo User A,NBFC,Networking,Northstar Lending Group,1,1,55,3,2,1,1,2,1
+2026-11-05,Demo User B,FinTech,Cybersecurity,Cedarline Payments,1,1,36,4,4,1,1,1,1
+2026-11-08,Demo User B,Financial Services,IAM/PAM,Harborview Finance,1,0,0,2,1,0,0,1,0
+2026-11-12,Demo User A,NBFC,SOC Services,Pinecrest Credit,1,1,68,5,3,1,1,2,1
+2026-11-16,Demo User C,Financial Services,Infrastructure,Westbridge Securities,1,1,29,3,3,2,2,2,2
+2026-11-19,Demo User C,FinTech,Cloud Security,Bluefield Payments,1,1,47,4,2,1,1,1,0
+2026-11-22,Demo User A,NBFC,Networking,Summit Lending,1,0,0,3,1,0,0,1,0
+2026-11-25,Demo User B,Financial Services,Cybersecurity,Oakline Capital,1,1,51,5,4,2,2,2,2
+2026-11-28,Demo User C,FinTech,IAM/PAM,Riverstone Wallets,1,1,33,2,2,1,1,1,1

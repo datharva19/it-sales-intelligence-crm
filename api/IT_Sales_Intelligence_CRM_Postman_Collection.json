@@ -1,0 +1,251 @@
+{
+  "info": {
+    "_postman_id": "6b61b1a6-21f2-43d9-8f3b-4e7a1a000001",
+    "name": "IT Sales Intelligence CRM - API Contract Checks",
+    "description": "Proposed API contract. Set baseUrl and bearerToken after a backend is available. The current HTML prototype has no API server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bearerToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000/api/v1"
+    },
+    {
+      "key": "bearerToken",
+      "value": "replace-after-backend-setup"
+    },
+    {
+      "key": "accountId",
+      "value": "1"
+    },
+    {
+      "key": "signalId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Search accounts",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/accounts?query=Meridian",
+        "description": "Search by company name or domain."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Returns 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is JSON\", function () { pm.response.to.be.json; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get account brief",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/accounts/{{accountId}}",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Returns 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List account signals",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/accounts/{{accountId}}/signals",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Returns 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Has items array\", function () { pm.expect(pm.response.json()).to.have.property(\"items\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Review signal as verified",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/signals/{{signalId}}/reviews",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reviewStatus\": \"VERIFIED\",\n  \"reviewNote\": \"Validated with the customer during discovery.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Review recorded\", function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create next action",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/accounts/{{accountId}}/next-actions",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"actionText\": \"Verify IT stakeholder role and ask discovery questions about cloud security\",\n  \"ownerUserId\": 1,\n  \"dueAt\": \"2027-01-08T10:00:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Task created\", function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create opportunity",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/opportunities",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"accountId\": 1,\n  \"ownerUserId\": 1,\n  \"serviceId\": 1,\n  \"opportunityName\": \"Meridian Capital - Cloud Security Discovery\",\n  \"stage\": \"DISCOVERY\",\n  \"estimatedValue\": null,\n  \"nextAction\": \"Validate requirement with IT stakeholder\",\n  \"nextActionDueAt\": \"2027-01-08T10:00:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Opportunity created\", function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Draft AI discovery questions (future capability)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/ai/discovery-drafts",
+        "description": "Future capability only. Response must include source references, confidence and a human-review state.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"accountId\": 1,\n  \"sourceSignalIds\": [\n    1\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Draft created for review\", function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
